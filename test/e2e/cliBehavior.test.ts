@@ -960,8 +960,7 @@ it('prepare-commit-msg hook supports llama.cpp without an API key', async () => 
         OCO_AI_PROVIDER: 'llamacpp',
         OCO_API_KEY: '',
         OCO_API_URL: new URL(server.baseUrl).origin,
-        OCO_MODEL: 'local-test-model',
-        OCO_GITPUSH: 'false'
+        OCO_MODEL: 'local-test-model'
       }
     });
 
@@ -1031,7 +1030,6 @@ it('cli flow prompts for a missing API key, saves it, and completes the commit',
       'OCO_AI_PROVIDER=openai',
       'OCO_MODEL=gpt-4o-mini',
       `OCO_API_URL=${server.baseUrl}`,
-      'OCO_GITPUSH=false'
     ]);
     seedMigrations(homeDir);
 
@@ -1123,7 +1121,6 @@ it('uses a key prompted for a repository provider without saving it globally', a
       'OCO_AI_PROVIDER=openai',
       'OCO_API_KEY=test-global-key',
       'OCO_API_CUSTOM_HEADERS={"Authorization":"Bearer test-global-header"}',
-      'OCO_GITPUSH=false'
     ]);
     const savedConfig = readFileSync(configPath, 'utf8');
     await prepareRepo(gitDir, { 'index.ts': 'export {};\n' }, { stage: true });
@@ -1164,7 +1161,6 @@ it('uses a prompted TrustedRouter key despite a blank repository key', async () 
     const configPath = writeGlobalConfig(homeDir, [
       'OCO_AI_PROVIDER=trustedrouter',
       `OCO_API_URL=${server.baseUrl}`,
-      'OCO_GITPUSH=false'
     ]);
     await prepareRepo(gitDir, { 'index.ts': 'export {};\n' }, { stage: true });
     writeRepoFile(gitDir, '.env', 'OCO_API_KEY=\n');
@@ -1201,7 +1197,6 @@ it('keeps the global gateway key when a repository provider has a legacy key', a
       'OCO_AI_PROVIDER=trustedrouter',
       'OCO_API_KEY=test-global-gateway-key',
       'OCO_OPENAI_API_KEY=test-legacy-openai-key',
-      'OCO_GITPUSH=false'
     ]);
     const savedConfig = readFileSync(configPath, 'utf8');
     await prepareRepo(gitDir, { 'index.ts': 'export {};\n' }, { stage: true });
@@ -1254,7 +1249,6 @@ it.each([
         `OCO_API_KEY=${apiKey}`,
         `OCO_MODEL=${model}`,
         `OCO_API_URL=${server.baseUrl}`,
-        'OCO_GITPUSH=false'
       ]);
 
       await prepareRepo(
@@ -1305,8 +1299,7 @@ it('cli ignores files listed in .opencommitignore when they are the only staged 
       cwd: gitDir,
       env: {
         OCO_AI_PROVIDER: 'openai',
-        OCO_API_KEY: 'dummy-openai-key',
-        OCO_GITPUSH: 'false'
+        OCO_API_KEY: 'dummy-openai-key'
       }
     });
 
@@ -1398,8 +1391,7 @@ it('first run launches setup, saves config, and completes a commit with the conf
       cwd: gitDir,
       env: {
         HOME: homeDir,
-        OCO_API_URL: server.baseUrl,
-        OCO_GITPUSH: 'false'
+        OCO_API_URL: server.baseUrl
       }
     });
 
@@ -1477,7 +1469,6 @@ it('cli recovers from a missing model by prompting for an alternative and retryi
       'OCO_API_KEY=test-openai-key',
       'OCO_MODEL=missing-model',
       `OCO_API_URL=${server.baseUrl}`,
-      'OCO_GITPUSH=false'
     ]);
     seedMigrations(homeDir);
 
@@ -1594,8 +1585,7 @@ it('fails with a non-zero exit code outside a git repository', async () => {
       cwd: tempDir,
       env: {
         OCO_AI_PROVIDER: 'openai',
-        OCO_API_KEY: 'dummy-openai-key',
-        OCO_GITPUSH: 'false'
+        OCO_API_KEY: 'dummy-openai-key'
       }
     });
 

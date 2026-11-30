@@ -19,50 +19,10 @@ import {
   getStagedFiles,
   gitAdd
 } from '../utils/git';
-import { buildGitPushArgs, GitPushOptions } from '../utils/gitPush';
 import { trytm } from '../utils/trytm';
 import { getConfig } from './config';
 
 const config = getConfig();
-
-const getGitRemotes = async () => {
-  const { stdout } = await execa('git', ['remote']);
-  return stdout.split('\n').filter((remote) => Boolean(remote.trim()));
-};
-
-const hasUpstreamBranch = async (): Promise<boolean> => {
-  try {
-    await execa('git', [
-      'rev-parse',
-      '--abbrev-ref',
-      '--symbolic-full-name',
-      '@{u}'
-    ]);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-const getCurrentBranch = async (): Promise<string> => {
-  const { stdout } = await execa('git', ['branch', '--show-current']);
-  return stdout.trim();
-};
-
-const runGitPush = async (options: GitPushOptions) => {
-  const upstreamBranch = (await hasUpstreamBranch())
-    ? null
-    : await getCurrentBranch();
-
-  return await execa('git', buildGitPushArgs(options, upstreamBranch));
-};
-
-const displayPushUrl = (stderr: string) => {
-  const urlMatch = stderr.match(/https?:\/\/\S+/);
-  if (urlMatch) {
-    outro(`${chalk.cyan('Create a pull request:')} ${urlMatch[0]}`);
-  }
-};
 
 // Check for the presence of message templates
 const checkMessageTemplate = (extraArgs: string[]): string | false => {
@@ -160,86 +120,6 @@ ${chalk.grey('——————————————————')}`
       );
 
       outro(stdout);
-
-      const remotes = await getGitRemotes();
-
-      // user isn't pushing, return early
-      if (config.OCO_GITPUSH === false) return;
-
-      if (!remotes.length) {
-        const { stdout, stderr } = await runGitPush({
-          mode: 'default',
-          fallbackRemote: 'origin'
-        });
-        if (stdout) outro(stdout);
-        displayPushUrl(stderr);
-        process.exit(0);
-      }
-
-      if (remotes.length === 1) {
-        const isPushConfirmedByUser = await confirm({
-          message: 'Do you want to run `git push`?'
-        });
-
-        if (isCancel(isPushConfirmedByUser)) process.exit(1);
-
-        if (isPushConfirmedByUser) {
-          const pushSpinner = spinner();
-
-          pushSpinner.start(`Running 'git push ${remotes[0]}'`);
-
-          const { stdout, stderr } = await runGitPush({
-            mode: 'remote',
-            remote: remotes[0],
-            verbose: true
-          });
-
-          pushSpinner.stop(
-            `${chalk.green('✔')} Successfully pushed all commits to ${
-              remotes[0]
-            }`
-          );
-
-          if (stdout) outro(stdout);
-          displayPushUrl(stderr);
-        } else {
-          outro('`git push` aborted');
-          process.exit(0);
-        }
-      } else {
-        const skipOption = `don't push`;
-        const selectedRemote = (await select({
-          message: 'Choose a remote to push to',
-          options: [...remotes, skipOption].map((remote) => ({
-            value: remote,
-            label: remote
-          }))
-        })) as string;
-
-        if (isCancel(selectedRemote)) process.exit(1);
-
-        if (selectedRemote !== skipOption) {
-          const pushSpinner = spinner();
-
-          pushSpinner.start(`Running 'git push ${selectedRemote}'`);
-
-          const { stdout, stderr } = await runGitPush({
-            mode: 'remote',
-            remote: selectedRemote,
-            verbose: false
-          });
-
-          if (stdout) outro(stdout);
-
-          pushSpinner.stop(
-            `${chalk.green(
-              '✔'
-            )} successfully pushed all commits to ${selectedRemote}`
-          );
-
-          displayPushUrl(stderr);
-        }
-      }
     } else {
       const regenerateMessage = await confirm({
         message: 'Do you want to regenerate the message?'

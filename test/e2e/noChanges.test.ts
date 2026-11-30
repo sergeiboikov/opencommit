@@ -9,8 +9,7 @@ it('cli flow when there are no changes', async () => {
       cwd: gitDir,
       env: {
         OCO_AI_PROVIDER: 'openai',
-        OCO_API_KEY: 'dummy-openai-key',
-        OCO_GITPUSH: 'false'
+        OCO_API_KEY: 'dummy-openai-key'
       }
     });
 

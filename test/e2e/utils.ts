@@ -30,7 +30,8 @@ const DEFAULT_TEST_ENV = {
 const COMPLETED_MIGRATIONS = [
   '00_use_single_api_key_and_url',
   '01_remove_obsolete_config_keys_from_global_file',
-  '02_set_missing_default_values'
+  '02_set_missing_default_values',
+  '03_remove_gitpush_from_global_file'
 ];
 
 type ProcessOptions = {
@@ -274,7 +275,6 @@ export const getMockOpenAiEnv = (
   OCO_API_KEY: 'test-openai-key',
   OCO_MODEL: 'gpt-4o-mini',
   OCO_API_URL: baseUrl,
-  OCO_GITPUSH: 'false',
   ...overrides
 });
 
@@ -286,7 +286,6 @@ export const getMockGeminiEnv = (
   OCO_API_KEY: 'test-gemini-key',
   OCO_MODEL: 'gemini-1.5-flash',
   OCO_API_URL: baseUrl,
-  OCO_GITPUSH: 'false',
   ...overrides
 });
 
