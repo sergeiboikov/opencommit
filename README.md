@@ -473,13 +473,3 @@ Or follow the process of your IDE Source Control feature, when it calls `git com
 The hook records the absolute paths of Node.js and OpenCommit, so it works in clients that start Git without Node.js in `PATH`. After you move or reinstall either one, run `oco hook set` again. If either recorded path disappears, the hook lets Git continue and prints a recovery hint.
 
 Run `oco hook unset` in repositories that use the hook before you uninstall or downgrade OpenCommit. Older releases can only remove the symlinks they install. If `oco hook set` reports a different hook after an upgrade, check whether the existing `prepare-commit-msg` is an old OpenCommit symlink. Remove that symlink from the configured hooks directory manually once you have verified its target, then run `oco hook set` again.
-
-## Payments
-
-You pay for your requests to OpenAI API on your own.
-
-OpenCommit stores your key locally.
-
-OpenCommit by default uses the gpt-4o-mini model, it should not exceed $0.10 per casual working day.
-
-You may switch to gpt-4, it's better, but more expensive.
