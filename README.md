@@ -1,25 +1,8 @@
-<div align="center">
-  <div>
-    <img src=".github/logo-grad.svg" alt="OpenCommit logo"/>
-    <h1 align="center">OpenCommit</h1>
-    <h4 align="center">Author <a href="https://github.com/sergeiboikov"><img src="https://img.shields.io/github/followers/sergeiboikov?style=flat&label=sergeiboikov&logo=github&color=0bf&logoColor=fff" alt="sergeiboikov" align="center"></a>
-  </div>
-	<h2>Auto-generate meaningful commits in a second</h2>
-	<p>Killing lame commits with AI 🤯🔫</p>
-</div>
-
----
-
-<div align="center">
-    <img src=".github/opencommit-example.png" alt="OpenCommit example"/>
-</div>
-
-Emojis and long commit descriptions are configurable, basically everything is.
-
+# Opencommit
 
 ## Setup OpenCommit as a CLI tool
 
-You can use OpenCommit by simply running it via the CLI like this `oco`. 2 seconds and your staged changes are committed with a meaningful message.
+You can use OpenCommit by simply running it via the CLI like this `oco`.
 
 1. Install OpenCommit globally to use in any repository:
 
@@ -27,11 +10,11 @@ You can use OpenCommit by simply running it via the CLI like this `oco`. 2 secon
    npm install -g github:sergeiboikov/opencommit
    ```
 
-2. Get your API key from [OpenAI](https://platform.openai.com/account/api-keys) or other supported LLM providers (we support them all). Make sure that you add your OpenAI payment details to your account, so the API works.
-
-3. Set the key to OpenCommit config:
+2. Set the key to OpenCommit config:
 
    ```sh
+   oco config set OCO_API_URL=<your_api_url>
+   oco config set OCO_MODEL=<your_model>
    oco config set OCO_API_KEY=<your_api_key>
    ```
 
