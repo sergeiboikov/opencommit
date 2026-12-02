@@ -70605,7 +70605,6 @@ var CONFIG_KEYS = /* @__PURE__ */ ((CONFIG_KEYS3) => {
   CONFIG_KEYS3["OCO_PROXY"] = "OCO_PROXY";
   CONFIG_KEYS3["OCO_API_CUSTOM_HEADERS"] = "OCO_API_CUSTOM_HEADERS";
   CONFIG_KEYS3["OCO_OMIT_SCOPE"] = "OCO_OMIT_SCOPE";
-  CONFIG_KEYS3["OCO_GITPUSH"] = "OCO_GITPUSH";
   CONFIG_KEYS3["OCO_HOOK_AUTO_UNCOMMENT"] = "OCO_HOOK_AUTO_UNCOMMENT";
   CONFIG_KEYS3["OCO_REASONING_MAX_TOKENS"] = "OCO_REASONING_MAX_TOKENS";
   CONFIG_KEYS3["OCO_REASONING"] = "OCO_REASONING";
@@ -71373,15 +71372,6 @@ var configValidators = {
     );
     return value;
   },
-  // todo: deprecate
-  ["OCO_GITPUSH" /* OCO_GITPUSH */](value) {
-    validateConfig(
-      "OCO_GITPUSH" /* OCO_GITPUSH */,
-      typeof value === "boolean",
-      "Must be true or false"
-    );
-    return value;
-  },
   ["OCO_AI_PROVIDER" /* OCO_AI_PROVIDER */](value) {
     if (!value) value = "openai";
     validateConfig(
@@ -71514,8 +71504,6 @@ var DEFAULT_CONFIG = {
   OCO_TEST_MOCK_TYPE: "commit-message",
   OCO_WHY: false,
   OCO_OMIT_SCOPE: false,
-  OCO_GITPUSH: true,
-  // todo: deprecate
   OCO_HOOK_AUTO_UNCOMMENT: false
   // OCO_REASONING: is intentionally omitted to default to 'undefined' and preserve auto-detection.
 };
@@ -71567,8 +71555,6 @@ var getEnvConfig = (env2) => {
     OCO_OMIT_SCOPE: parseConfigVarValue(env2.OCO_OMIT_SCOPE),
     OCO_REASONING_MAX_TOKENS: parseConfigVarValue(env2.OCO_REASONING_MAX_TOKENS),
     OCO_REASONING: parseConfigVarValue(env2.OCO_REASONING),
-    OCO_GITPUSH: parseConfigVarValue(env2.OCO_GITPUSH),
-    // todo: deprecate
     OCO_HOOK_AUTO_UNCOMMENT: typeof hookAutoUncomment === "boolean" ? hookAutoUncomment : void 0
   };
 };
@@ -71800,11 +71786,6 @@ function getConfigKeyDetails(key) {
     case "OCO_OMIT_SCOPE" /* OCO_OMIT_SCOPE */:
       return {
         description: "Do not include a scope in the commit message",
-        values: ["true", "false"]
-      };
-    case "OCO_GITPUSH" /* OCO_GITPUSH */:
-      return {
-        description: "Push to git after commit (deprecated). If false, oco will exit after committing",
         values: ["true", "false"]
       };
     case "OCO_TOKENS_MAX_INPUT" /* OCO_TOKENS_MAX_INPUT */:
@@ -91852,21 +91833,6 @@ var getGitDir = async () => {
   return gitDir;
 };
 
-// src/utils/gitPush.ts
-function buildGitPushArgs(options, upstreamBranch) {
-  const args = ["push"];
-  if (options.mode === "remote") {
-    if (options.verbose) args.push("--verbose");
-    args.push(options.remote);
-  }
-  if (upstreamBranch !== null) {
-    args.push("--set-upstream");
-    if (options.mode === "default") args.push(options.fallbackRemote);
-    args.push(upstreamBranch);
-  }
-  return args;
-}
-
 // src/utils/trytm.ts
 var trytm = async (promise) => {
   try {
@@ -91880,37 +91846,6 @@ var trytm = async (promise) => {
 
 // src/commands/commit.ts
 var config5 = getConfig();
-var getGitRemotes = async () => {
-  const { stdout } = await execa("git", ["remote"]);
-  return stdout.split("\n").filter((remote) => Boolean(remote.trim()));
-};
-var hasUpstreamBranch = async () => {
-  try {
-    await execa("git", [
-      "rev-parse",
-      "--abbrev-ref",
-      "--symbolic-full-name",
-      "@{u}"
-    ]);
-    return true;
-  } catch {
-    return false;
-  }
-};
-var getCurrentBranch = async () => {
-  const { stdout } = await execa("git", ["branch", "--show-current"]);
-  return stdout.trim();
-};
-var runGitPush = async (options) => {
-  const upstreamBranch = await hasUpstreamBranch() ? null : await getCurrentBranch();
-  return await execa("git", buildGitPushArgs(options, upstreamBranch));
-};
-var displayPushUrl = (stderr2) => {
-  const urlMatch = stderr2.match(/https?:\/\/\S+/);
-  if (urlMatch) {
-    ce(`${source_default.cyan("Create a pull request:")} ${urlMatch[0]}`);
-  }
-};
 var checkMessageTemplate = (extraArgs2) => {
   for (const key in extraArgs2) {
     if (extraArgs2[key].includes(config5.OCO_MESSAGE_TEMPLATE_PLACEHOLDER))
@@ -91980,66 +91915,6 @@ ${source_default.grey("\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2
         `${source_default.green("\u2714")} Successfully committed`
       );
       ce(stdout);
-      const remotes = await getGitRemotes();
-      if (config5.OCO_GITPUSH === false) return;
-      if (!remotes.length) {
-        const { stdout: stdout2, stderr: stderr2 } = await runGitPush({
-          mode: "default",
-          fallbackRemote: "origin"
-        });
-        if (stdout2) ce(stdout2);
-        displayPushUrl(stderr2);
-        process.exit(0);
-      }
-      if (remotes.length === 1) {
-        const isPushConfirmedByUser = await Q3({
-          message: "Do you want to run `git push`?"
-        });
-        if (hD2(isPushConfirmedByUser)) process.exit(1);
-        if (isPushConfirmedByUser) {
-          const pushSpinner = le();
-          pushSpinner.start(`Running 'git push ${remotes[0]}'`);
-          const { stdout: stdout2, stderr: stderr2 } = await runGitPush({
-            mode: "remote",
-            remote: remotes[0],
-            verbose: true
-          });
-          pushSpinner.stop(
-            `${source_default.green("\u2714")} Successfully pushed all commits to ${remotes[0]}`
-          );
-          if (stdout2) ce(stdout2);
-          displayPushUrl(stderr2);
-        } else {
-          ce("`git push` aborted");
-          process.exit(0);
-        }
-      } else {
-        const skipOption = `don't push`;
-        const selectedRemote = await ee({
-          message: "Choose a remote to push to",
-          options: [...remotes, skipOption].map((remote) => ({
-            value: remote,
-            label: remote
-          }))
-        });
-        if (hD2(selectedRemote)) process.exit(1);
-        if (selectedRemote !== skipOption) {
-          const pushSpinner = le();
-          pushSpinner.start(`Running 'git push ${selectedRemote}'`);
-          const { stdout: stdout2, stderr: stderr2 } = await runGitPush({
-            mode: "remote",
-            remote: selectedRemote,
-            verbose: false
-          });
-          if (stdout2) ce(stdout2);
-          pushSpinner.stop(
-            `${source_default.green(
-              "\u2714"
-            )} successfully pushed all commits to ${selectedRemote}`
-          );
-          displayPushUrl(stderr2);
-        }
-      }
     } else {
       const regenerateMessage = await Q3({
         message: "Do you want to regenerate the message?"
@@ -93409,6 +93284,15 @@ function set_missing_default_values_default() {
   setDefaultConfigValues(getGlobalConfig());
 }
 
+// src/migrations/03_remove_gitpush_from_global_file.ts
+function remove_gitpush_from_global_file_default() {
+  const obsoleteKeys = ["OCO_GITPUSH"];
+  const globalConfig = getGlobalConfig();
+  const configToOverride = { ...globalConfig };
+  for (const key of obsoleteKeys) delete configToOverride[key];
+  setGlobalConfig(configToOverride);
+}
+
 // src/migrations/_migrations.ts
 var migrations = [
   {
@@ -93422,6 +93306,10 @@ var migrations = [
   {
     name: "02_set_missing_default_values",
     run: set_missing_default_values_default
+  },
+  {
+    name: "03_remove_gitpush_from_global_file",
+    run: remove_gitpush_from_global_file_default
   }
 ];
 

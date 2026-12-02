@@ -24,8 +24,7 @@ const getPromptModuleEnv = (
 ): NodeJS.ProcessEnv => ({
   OCO_TEST_MOCK_TYPE: mockType,
   OCO_PROMPT_MODULE: '@commitlint',
-  OCO_AI_PROVIDER: 'test',
-  OCO_GITPUSH: 'true'
+  OCO_AI_PROVIDER: 'test'
 });
 
 async function setupCommitlint(dir: string, version: 9 | 18 | 19) {
@@ -201,14 +200,6 @@ describe('cli flow to generate commit message using @commitlint prompt-module', 
       ).toBeInTheConsole();
       oco.userEvent.keyboard('[Enter]');
 
-      expect(
-        await oco.findByText('Do you want to run `git push`?')
-      ).toBeInTheConsole();
-      oco.userEvent.keyboard('[Enter]');
-
-      expect(
-        await oco.findByText('Successfully pushed all commits to origin')
-      ).toBeInTheConsole();
       expect(await waitForExit(oco)).toBe(0);
       await assertHeadCommit(gitDir, 'fix(testAi.ts): test commit message');
     } finally {

@@ -33,7 +33,6 @@ export enum CONFIG_KEYS {
   OCO_PROXY = 'OCO_PROXY',
   OCO_API_CUSTOM_HEADERS = 'OCO_API_CUSTOM_HEADERS',
   OCO_OMIT_SCOPE = 'OCO_OMIT_SCOPE',
-  OCO_GITPUSH = 'OCO_GITPUSH', // todo: deprecate
   OCO_HOOK_AUTO_UNCOMMENT = 'OCO_HOOK_AUTO_UNCOMMENT',
   OCO_REASONING_MAX_TOKENS = 'OCO_REASONING_MAX_TOKENS',
   OCO_REASONING = 'OCO_REASONING',
@@ -859,16 +858,6 @@ export const configValidators = {
     return value;
   },
 
-  // todo: deprecate
-  [CONFIG_KEYS.OCO_GITPUSH](value: any) {
-    validateConfig(
-      CONFIG_KEYS.OCO_GITPUSH,
-      typeof value === 'boolean',
-      'Must be true or false'
-    );
-    return value;
-  },
-
   [CONFIG_KEYS.OCO_AI_PROVIDER](value: any) {
     if (!value) value = 'openai';
 
@@ -1010,7 +999,6 @@ export type ConfigType = {
   [CONFIG_KEYS.OCO_MESSAGE_TEMPLATE_PLACEHOLDER]: string;
   [CONFIG_KEYS.OCO_PROMPT_MODULE]: OCO_PROMPT_MODULE_ENUM;
   [CONFIG_KEYS.OCO_AI_PROVIDER]: OCO_AI_PROVIDER_ENUM;
-  [CONFIG_KEYS.OCO_GITPUSH]: boolean;
   [CONFIG_KEYS.OCO_ONE_LINE_COMMIT]: boolean;
   [CONFIG_KEYS.OCO_OMIT_SCOPE]: boolean;
   [CONFIG_KEYS.OCO_TEST_MOCK_TYPE]: string;
@@ -1068,7 +1056,6 @@ export const DEFAULT_CONFIG = {
   OCO_TEST_MOCK_TYPE: 'commit-message',
   OCO_WHY: false,
   OCO_OMIT_SCOPE: false,
-  OCO_GITPUSH: true, // todo: deprecate
   OCO_HOOK_AUTO_UNCOMMENT: false
   // OCO_REASONING: is intentionally omitted to default to 'undefined' and preserve auto-detection.
 };
@@ -1136,7 +1123,6 @@ const getEnvConfig = (env: NodeJS.ProcessEnv) => {
     OCO_REASONING_MAX_TOKENS: parseConfigVarValue(env.OCO_REASONING_MAX_TOKENS),
     OCO_REASONING: parseConfigVarValue(env.OCO_REASONING),
 
-    OCO_GITPUSH: parseConfigVarValue(env.OCO_GITPUSH), // todo: deprecate
     OCO_HOOK_AUTO_UNCOMMENT:
       typeof hookAutoUncomment === 'boolean' ? hookAutoUncomment : undefined
   };
@@ -1464,12 +1450,6 @@ function getConfigKeyDetails(key) {
     case CONFIG_KEYS.OCO_OMIT_SCOPE:
       return {
         description: 'Do not include a scope in the commit message',
-        values: ['true', 'false']
-      };
-    case CONFIG_KEYS.OCO_GITPUSH:
-      return {
-        description:
-          'Push to git after commit (deprecated). If false, oco will exit after committing',
         values: ['true', 'false']
       };
     case CONFIG_KEYS.OCO_TOKENS_MAX_INPUT:

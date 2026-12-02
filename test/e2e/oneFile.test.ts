@@ -1,9 +1,7 @@
 import 'cli-testing-library/extend-expect';
 import {
   assertHeadCommit,
-  getCurrentBranchName,
   getMockOpenAiEnv,
-  getRemoteBranchHeadSubject,
   prepareEnvironment,
   prepareRepo,
   runCli,
@@ -15,7 +13,7 @@ import {
 } from './utils';
 
 it('cli flow to generate commit message for 1 new file (staged)', async () => {
-  const { gitDir, remoteDir, cleanup } = await prepareEnvironment();
+  const { gitDir, cleanup } = await prepareEnvironment();
   const server = await startMockOpenAiServer(
     'feat(cli): commit one staged file through the CLI'
   );
@@ -31,9 +29,7 @@ it('cli flow to generate commit message for 1 new file (staged)', async () => {
 
     const oco = await runCli(['--yes'], {
       cwd: gitDir,
-      env: getMockOpenAiEnv(server.baseUrl, {
-        OCO_GITPUSH: 'true'
-      })
+      env: getMockOpenAiEnv(server.baseUrl)
     });
 
     expect(await oco.queryByText('No files are staged')).not.toBeInTheConsole();
@@ -43,22 +39,11 @@ it('cli flow to generate commit message for 1 new file (staged)', async () => {
       )
     ).not.toBeInTheConsole();
 
-    expect(
-      await oco.findByText('Do you want to run `git push`?')
-    ).toBeInTheConsole();
-    oco.userEvent.keyboard('[Enter]');
-
     expect(await waitForExit(oco)).toBe(0);
     await assertHeadCommit(
       gitDir,
       'feat(cli): commit one staged file through the CLI'
     );
-    expect(
-      await getRemoteBranchHeadSubject(
-        remoteDir!,
-        await getCurrentBranchName(gitDir)
-      )
-    ).toBe('feat(cli): commit one staged file through the CLI');
   } finally {
     await server.cleanup();
     await cleanup();
@@ -138,9 +123,7 @@ it('cli flow to generate commit message for 1 changed file (not staged)', async 
 
     const oco = await runCli(['--yes'], {
       cwd: gitDir,
-      env: getMockOpenAiEnv(server.baseUrl, {
-        OCO_GITPUSH: 'true'
-      })
+      env: getMockOpenAiEnv(server.baseUrl)
     });
 
     expect(await oco.findByText('No files are staged')).toBeInTheConsole();
@@ -153,11 +136,6 @@ it('cli flow to generate commit message for 1 changed file (not staged)', async 
 
     expect(
       await oco.findByText('Confirm the commit message?')
-    ).toBeInTheConsole();
-    oco.userEvent.keyboard('[Enter]');
-
-    expect(
-      await oco.findByText('Do you want to run `git push`?')
     ).toBeInTheConsole();
     oco.userEvent.keyboard('[Enter]');
 

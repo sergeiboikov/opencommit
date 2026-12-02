@@ -26,8 +26,7 @@ const getAnthropicEnv = (
   OCO_API_URL: baseUrl,
   OCO_MODEL: model,
   OCO_TOKENS_MAX_OUTPUT: '256',
-  OCO_PROXY: 'null',
-  OCO_GITPUSH: 'false'
+  OCO_PROXY: 'null'
 });
 
 it('uses saved legacy Anthropic transport when a repository selects Anthropic', async () => {
@@ -44,7 +43,6 @@ it('uses saved legacy Anthropic transport when a repository selects Anthropic', 
       'OCO_OPENAI_API_KEY=test-legacy-openai-key',
       'OCO_ANTHROPIC_API_KEY=test-legacy-anthropic-key',
       `OCO_ANTHROPIC_BASE_PATH=${server.baseUrl}`,
-      'OCO_GITPUSH=false',
       'OCO_PROXY=null'
     ]);
     const savedConfig = readFileSync(configPath, 'utf8');
@@ -81,7 +79,6 @@ it('migrates missing transport for the saved provider and keeps its modern key',
       'OCO_API_KEY=test-modern-anthropic-key',
       'OCO_ANTHROPIC_API_KEY=test-legacy-anthropic-key',
       `OCO_ANTHROPIC_BASE_PATH=${server.baseUrl}`,
-      'OCO_GITPUSH=false',
       'OCO_PROXY=null'
     ]);
     await prepareRepo(gitDir, { 'index.ts': 'export {};\n' }, { stage: true });

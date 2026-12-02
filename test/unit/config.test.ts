@@ -117,7 +117,6 @@ describe('config', () => {
         OCO_TOKENS_MAX_INPUT: '4096',
         OCO_HOOK_AUTO_UNCOMMENT: 'true',
         OCO_TOKENS_MAX_OUTPUT: '500',
-        OCO_GITPUSH: 'true',
         OCO_REASONING: 'false'
       });
 
@@ -141,7 +140,6 @@ describe('config', () => {
       expect(config.OCO_TOKENS_MAX_INPUT).toEqual(8192);
       expect(config.OCO_HOOK_AUTO_UNCOMMENT).toBe(false);
       expect(config.OCO_TOKENS_MAX_OUTPUT).toEqual(500);
-      expect(config.OCO_GITPUSH).toEqual(true);
       expect(config.OCO_ONE_LINE_COMMIT).toEqual(false);
       expect(config.OCO_EMOJI_POSITION_BEFORE_DESCRIPTION).toEqual(true);
       expect(config.OCO_EMOJI_FULL_SPEC).toEqual(true);

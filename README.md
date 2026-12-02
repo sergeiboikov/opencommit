@@ -16,6 +16,7 @@
 
 Emojis and long commit descriptions are configurable, basically everything is.
 
+
 ## Setup OpenCommit as a CLI tool
 
 You can use OpenCommit by simply running it via the CLI like this `oco`. 2 seconds and your staged changes are committed with a meaningful message.
@@ -235,22 +236,6 @@ To make this perform accurate we must store 'what files do' in some kind of an i
 oco config set OCO_WHY=true
 ```
 
-### Switch to GPT-4 or other models
-
-By default, OpenCommit uses `gpt-4o-mini` model.
-
-You may switch to gpt-4o which performs better, but costs more 🤠
-
-```sh
-oco config set OCO_MODEL=gpt-4o
-```
-
-or for as a cheaper option:
-
-```sh
-oco config set OCO_MODEL=gpt-3.5-turbo
-```
-
 ### Model Management
 
 OpenCommit automatically fetches available models from your provider when you run `oco setup`. Models are cached for 7 days to reduce API calls.
@@ -289,92 +274,6 @@ oco config set OCO_AI_PROVIDER=ollama OCO_API_KEY=<your_ollama_api_key> OCO_API_
 oco config set OCO_AI_PROVIDER=llamacpp OCO_API_URL=<your_llamacpp_endpoint>
 ```
 
-### Use OrcaRouter as the model gateway
-
-By default OpenCommit uses [OpenAI](https://openai.com).
-
-You could switch to [OrcaRouter](https://www.orcarouter.ai), an OpenAI-compatible gateway that supports direct provider models and automatic model routing. It can also provide optional gateway-level guardrails and firewall policies for prompts, responses, and tool calls. Enabling and configuring those controls is a separate step on the OrcaRouter side: the recommended `balanced` posture is primarily audit-based, while `tight` applies default-deny enforcement. OpenCommit itself does not configure them — it simply calls the gateway like any OpenAI-compatible API.
-
-```sh
-oco config set OCO_AI_PROVIDER=orcarouter OCO_API_KEY=<your_orcarouter_api_key>
-
-oco config set OCO_AI_PROVIDER=orcarouter OCO_API_KEY=<your_orcarouter_api_key> OCO_MODEL=orcarouter/auto
-```
-
-The default model is `orcarouter/auto`, which lets OrcaRouter pick the best model for your request automatically.
-
-### Use Cheaper Inference as the model gateway
-
-You could switch to [Cheaper Inference](https://cheaperinference.com), an OpenAI-compatible gateway to models from several labs.
-
-Get an API key at [cheaperinference.com/signup](https://cheaperinference.com/signup).
-
-```sh
-oco config set OCO_AI_PROVIDER=cheaperinference OCO_API_KEY=<your_cheaperinference_api_key> OCO_MODEL=gpt-5.4-mini
-
-oco config set OCO_AI_PROVIDER=cheaperinference OCO_API_KEY=<your_cheaperinference_api_key> OCO_MODEL=claude-sonnet-5
-```
-
-The default model is `gpt-5.4-mini`. See the [model list](https://cheaperinference.com/#models) for other model IDs.
-
-### Use Requesty as the model gateway
-
-You could switch to [Requesty](https://www.requesty.ai), an OpenAI-compatible gateway with a single API key for models from many providers. Get a key at [app.requesty.ai/api-keys](https://app.requesty.ai/api-keys).
-
-```sh
-oco config set OCO_AI_PROVIDER=requesty OCO_API_KEY=<your_requesty_api_key> OCO_MODEL=openai/gpt-4o-mini
-
-oco config set OCO_AI_PROVIDER=requesty OCO_API_KEY=<your_requesty_api_key> OCO_MODEL=google/gemini-2.5-flash
-```
-
-The default model is `openai/gpt-4o-mini`. To route through the EU region, set `OCO_API_URL=https://router.eu.requesty.ai/v1`. See the [Requesty docs](https://docs.requesty.ai) for the full model list.
-
-### Use Atlas Cloud as the model provider
-
-[Atlas Cloud](https://www.atlascloud.ai) exposes an OpenAI-compatible API. It is optional and does not change OpenCommit's default provider.
-
-```sh
-oco config set OCO_AI_PROVIDER=atlascloud OCO_API_KEY=<your_atlascloud_api_key> OCO_MODEL=qwen/qwen3.5-397b-a17b
-```
-
-OpenCommit uses `https://api.atlascloud.ai/v1` by default and fetches selectable text chat models from Atlas Cloud's public catalog. Set `OCO_API_URL` to override the endpoint. Atlas Cloud requests disable automatic SDK retries so a commit-message generation request is not submitted twice.
-
-### Use UberLLM as the model gateway
-
-[UberLLM](https://uberllm.dev) is an OpenAI-compatible gateway with one key for about 260 chat models (DeepSeek, Claude, GPT, Gemini, Qwen, GLM and others). Prices are per model, usually below list price, and listed at [uberllm.dev/models](https://uberllm.dev/models). `oco models` lists the same catalog.
-
-```sh
-oco config set OCO_AI_PROVIDER=uberllm OCO_API_KEY=<your_uberllm_api_key> OCO_MODEL=deepseek/deepseek-v3.2
-
-oco config set OCO_AI_PROVIDER=uberllm OCO_API_KEY=<your_uberllm_api_key> OCO_MODEL=anthropic/claude-haiku-4.5
-```
-
-The default model is `deepseek/deepseek-v3.2`.
-
-### Use TrustedRouter as the model gateway
-
-[TrustedRouter](https://trustedrouter.com) is an OpenAI-compatible gateway with one key for models from many providers. Get a key at [TrustedRouter API Keys](https://trustedrouter.com/console/api-keys).
-
-```sh
-oco config set OCO_AI_PROVIDER=trustedrouter OCO_API_KEY=your_trustedrouter_api_key OCO_MODEL=deepseek/deepseek-v4-flash
-
-oco config set OCO_AI_PROVIDER=trustedrouter OCO_API_KEY=your_trustedrouter_api_key OCO_MODEL=anthropic/claude-sonnet-4.5
-```
-
-The default model is `deepseek/deepseek-v4-flash`. OpenCommit uses `https://api.trustedrouter.com/v1` by default and lists text models that support Chat Completions in TrustedRouter's public catalog. Set `OCO_API_URL` to override the endpoint. See the [TrustedRouter docs](https://trustedrouter.com/docs) for details.
-
-### Use AIGROW as the model provider
-
-[AIGROW](https://aigrow.gg/ai-api) provides an OpenAI-compatible API for Claude, GPT, Gemini, Grok, Qwen and Kimi at `https://aigrow.gg/v1`. Use model IDs without provider prefixes.
-
-```sh
-oco config set OCO_AI_PROVIDER=aigrow OCO_API_KEY=your_aigrow_api_key OCO_MODEL=claude-haiku-5.5
-
-oco config set OCO_AI_PROVIDER=aigrow OCO_API_KEY=your_aigrow_api_key OCO_MODEL=gemini-3.8-flash
-```
-
-Run `oco models --refresh` to fetch the current models. To list them before configuring a key, run `oco models --provider aigrow --refresh`.
-
 ### Use with Proxy
 
 If you are behind a proxy, you can set it in the config:
@@ -409,16 +308,6 @@ oco config set OCO_LANGUAGE=française
 
 The default language setting is **English**
 All available languages are currently listed in the [i18n](src/i18n) folder
-
-### Push to git (gonna be deprecated)
-
-A prompt for pushing to git is on by default but if you would like to turn it off just use:
-
-```sh
-oco config set OCO_GITPUSH=false
-```
-
-and it will exit right after commit is confirmed without asking if you would like to push to remote.
 
 ### Switch to `@commitlint`
 
@@ -584,13 +473,3 @@ Or follow the process of your IDE Source Control feature, when it calls `git com
 The hook records the absolute paths of Node.js and OpenCommit, so it works in clients that start Git without Node.js in `PATH`. After you move or reinstall either one, run `oco hook set` again. If either recorded path disappears, the hook lets Git continue and prints a recovery hint.
 
 Run `oco hook unset` in repositories that use the hook before you uninstall or downgrade OpenCommit. Older releases can only remove the symlinks they install. If `oco hook set` reports a different hook after an upgrade, check whether the existing `prepare-commit-msg` is an old OpenCommit symlink. Remove that symlink from the configured hooks directory manually once you have verified its target, then run `oco hook set` again.
-
-## Payments
-
-You pay for your requests to OpenAI API on your own.
-
-OpenCommit stores your key locally.
-
-OpenCommit by default uses the gpt-4o-mini model, it should not exceed $0.10 per casual working day.
-
-You may switch to gpt-4, it's better, but more expensive.
