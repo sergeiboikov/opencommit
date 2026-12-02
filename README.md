@@ -1,5 +1,6 @@
 # Opencommit
 
+
 ## Setup OpenCommit as a CLI tool
 
 You can use OpenCommit by simply running it via the CLI like this `oco`.
