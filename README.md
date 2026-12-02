@@ -16,6 +16,7 @@
 
 Emojis and long commit descriptions are configurable, basically everything is.
 
+
 ## Setup OpenCommit as a CLI tool
 
 You can use OpenCommit by simply running it via the CLI like this `oco`. 2 seconds and your staged changes are committed with a meaningful message.
